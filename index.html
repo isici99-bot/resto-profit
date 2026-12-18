@@ -1,0 +1,2096 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#14181F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314181F'/%3E%3Cpath d='M14 48h36' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M19 41l8-10 7 5 11-16' fill='none' stroke='%2356c8f5' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>RestoProfit — Daily Delivery Margin &amp; Net Profit Calculator</title>
+<meta name="description" content="Free DoorDash, Uber Eats &amp; Grubhub profit calculator for US restaurants. Enter today's sales and order counts to see your real take-home after delivery commissions, food cost and daily overhead — no signup, data stays on your device.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RestoProfit">
+<meta property="og:title" content="RestoProfit — Daily Delivery Margin &amp; Net Profit Calculator">
+<meta property="og:description" content="See what you really keep from DoorDash, Uber Eats and Grubhub orders today. Free calculator for US restaurants — food cost presets, 2026 platform plans, menu margin &amp; target price.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<!-- Google tag (gtag.js) — GA4 property "resto-profit" (measurement ID G-7MPP0CE7KP) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7MPP0CE7KP"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-7MPP0CE7KP');
+</script>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #000000;
+    --on-key: #FFFFFF;
+    --red: #B42318;
+    --amber: #A15C07;
+    --green: #067647;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --red: #FF8A80;
+      --amber: #F7B955;
+      --green: #4CD992;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Inter, 'Inter Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+    font-size: 15px;
+    line-height: 1.45;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+  h1, h2, h3, p, ul { margin: 0; }
+  h1, h2, h3 { text-wrap: balance; }
+  ul { list-style: none; padding: 0; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  button:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+  input { min-width: 0; }
+
+  .glyph { width: 20px; height: 20px; flex: none; display: inline-block; vertical-align: middle; }
+
+  .app {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(40px + env(safe-area-inset-bottom, 0px));
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding: 2px 4px 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .brand-logo {
+    flex: none; width: 28px; height: 28px; border-radius: 8px;
+    background: #14181F; color: #56C8F5; display: grid; place-items: center;
+  }
+  .brand-logo .glyph { width: 18px; height: 18px; }
+  .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+  .brand-sub { font-size: 12.5px; color: var(--quiet); font-weight: 500; white-space: nowrap; }
+  .top-date { font-size: 13px; color: var(--quiet); white-space: nowrap; }
+
+  .layout { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+  /* ---------- Hero card ---------- */
+  .hero {
+    position: relative;
+    border-radius: 20px;
+    padding: 20px 20px 18px;
+    color: #FFFFFF;
+    background-color: #14181F;
+    background-image:
+      radial-gradient(90% 130% at 88% 4%, rgb(56 189 248 / .30) 0%, rgb(56 189 248 / 0) 62%),
+      radial-gradient(80% 120% at 8% 100%, rgb(45 212 191 / .24) 0%, rgb(45 212 191 / 0) 64%),
+      radial-gradient(70% 95% at 52% 50%, rgb(37 99 235 / .22) 0%, rgb(37 99 235 / 0) 72%),
+      linear-gradient(135deg, #14181F 0%, #111C2B 52%, #0F2027 100%);
+    background-repeat: no-repeat;
+    overflow: hidden;
+    min-width: 0;
+  }
+  .hero-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; }
+  .hero-label { font-size: 14px; font-weight: 500; color: rgb(255 255 255 / .72); }
+  .hero-chip {
+    flex: none;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / .12);
+    color: #FFFFFF;
+    white-space: nowrap;
+  }
+  .hero-figure {
+    margin-top: 10px;
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px;
+    font-size: clamp(32px, 10vw, 42px);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+  .hero-sub { margin-top: 6px; font-size: 13px; color: rgb(255 255 255 / .72); }
+  .hero-bar {
+    margin-top: 16px;
+    display: flex;
+    gap: 2px;
+    height: 6px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgb(255 255 255 / .2);
+  }
+  .hero-bar .seg { display: block; flex: 1 1 0; height: 100%; border-radius: 999px; background: #FFFFFF; }
+  .seg-ing { opacity: .72; }
+  .seg-del { opacity: .5; }
+  .seg-fix { opacity: .32; }
+  .hero-grid { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+  .hero-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .hero-k { font-size: 13px; color: rgb(255 255 255 / .72); }
+  .hero-v { font-size: 14.5px; font-weight: 600; color: #FFFFFF; white-space: nowrap; }
+  .hero-pct { margin-left: 6px; font-size: 12px; font-weight: 500; color: rgb(255 255 255 / .72); }
+
+  /* ---------- Tabs ---------- */
+  .tabbar { min-width: 0; }
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--card);
+  }
+  .tab {
+    min-height: 44px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--quiet);
+    font-size: 14.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    transition: transform 120ms ease-out;
+  }
+  .tab:active { transform: scale(.97); }
+  .tab.is-on { background: var(--key); color: var(--on-key); }
+
+  .content { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+  /* ---------- Cards ---------- */
+  .card { background: var(--card); border-radius: 20px; padding: 18px; min-width: 0; }
+  .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .card h2 { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+  .card h3 { font-size: 14px; font-weight: 700; }
+  .card-note { font-size: 13px; font-weight: 500; color: var(--quiet); white-space: nowrap; }
+  .hint { font-size: 13px; color: var(--quiet); line-height: 1.5; }
+
+  /* ---------- Sales inputs ---------- */
+  .sale-block { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .sale-block + .sale-block { margin-top: 16px; }
+  .sale-top { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; min-height: 44px; }
+  .sale-name { font-size: 14.5px; font-weight: 600; flex: none; }
+  .sale-tools { margin-left: auto; display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px 8px; }
+  .quick { display: flex; gap: 5px; }
+  .qbtn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 9px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    transition: transform 120ms ease-out;
+  }
+  .qbtn:active { transform: scale(.97); }
+  .count-box {
+    flex: none;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 8px 0 4px;
+    border-radius: 12px;
+    background: var(--fill);
+  }
+  .count-box:focus-within { box-shadow: 0 0 0 2px var(--key); }
+  .count-box input {
+    width: 32px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    text-align: right;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 9px 2px;
+  }
+  .count-box .unit-s { font-size: 12.5px; color: var(--quiet); padding-left: 3px; }
+
+  .money-box {
+    display: flex;
+    align-items: center;
+    min-height: 50px;
+    padding: 0 3px 0 12px;
+    border-radius: 12px;
+    background: var(--fill);
+    min-width: 0;
+  }
+  .money-box:focus-within { box-shadow: 0 0 0 2px var(--key); }
+  .money-box .cur { flex: none; font-size: 16px; font-weight: 600; color: var(--quiet); padding-right: 2px; }
+  .money-box input {
+    flex: 1;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    text-align: right;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    padding: 10px 4px;
+  }
+  .money-box input::placeholder { color: var(--faint); }
+  .unit-s { font-size: 14px; font-weight: 500; color: var(--quiet); padding-left: 2px; }
+  .reset-btn {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--quiet);
+    display: grid;
+    place-items: center;
+    transition: transform 120ms ease-out;
+  }
+  .reset-btn:active { transform: scale(.94); }
+  .reset-btn[disabled] { opacity: .3; }
+  .reset-btn .glyph { width: 18px; height: 18px; }
+  .ch-fee { font-size: 12.5px; color: var(--quiet); text-align: right; padding-right: 4px; }
+  .sales-note { margin-top: 14px; }
+
+  /* ---------- Settings card ---------- */
+  .card-toggle {
+    width: 100%;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    color: var(--text);
+    transition: transform 120ms ease-out;
+  }
+  .card-toggle:active { transform: scale(.98); }
+  .toggle-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .toggle-title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+  .toggle-sum { font-size: 13px; font-weight: 500; color: var(--quiet); line-height: 1.4; }
+
+  .set-body { padding-top: 16px; display: flex; flex-direction: column; gap: 20px; }
+  .set-sec { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .sec-label { font-size: 13.5px; font-weight: 600; color: var(--quiet); }
+  .sub-label { font-size: 13px; font-weight: 600; color: var(--quiet); margin-top: 4px; }
+  .set-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; min-width: 0; }
+  .set-row > label, .set-label { flex: 1; min-width: 0; font-size: 14.5px; font-weight: 500; line-height: 1.35; }
+  .lbl-sub { display: block; font-size: 12.5px; font-weight: 400; color: var(--quiet); margin-top: 1px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    min-height: 44px;
+    border: 0;
+    border-radius: 999px;
+    padding: 0 13px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    transition: transform 120ms ease-out;
+  }
+  .chip:active { transform: scale(.97); }
+  .chip.is-on { background: var(--key); color: var(--on-key); }
+
+  .mini-box {
+    flex: none;
+    display: flex;
+    align-items: center;
+    width: 122px;
+    min-height: 44px;
+    padding: 0 10px 0 8px;
+    border-radius: 12px;
+    background: var(--fill);
+  }
+  .mini-box:focus-within { box-shadow: 0 0 0 2px var(--key); }
+  .mini-box input {
+    flex: 1;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    text-align: right;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 9px 2px;
+  }
+  .mini-box .unit-s { font-size: 13px; }
+  .mini-box .cur { flex: none; font-size: 14px; font-weight: 600; color: var(--quiet); }
+
+  .switch {
+    flex: none;
+    width: 52px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    display: grid;
+    place-items: center;
+  }
+  .switch .track {
+    position: relative;
+    display: block;
+    width: 46px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--fill);
+  }
+  .switch .knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--quiet);
+    transition: transform 140ms ease-out;
+  }
+  .switch[aria-checked="true"] .track { background: var(--key); }
+  .switch[aria-checked="true"] .knob { transform: translateX(18px); background: var(--on-key); }
+
+  /* ---------- Save ---------- */
+  .save-note { font-size: 13.5px; color: var(--quiet); line-height: 1.5; margin-bottom: 12px; }
+  .btn-key {
+    width: 100%;
+    min-height: 54px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--key);
+    color: var(--on-key);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 16px;
+    font-weight: 700;
+    transition: transform 120ms ease-out;
+  }
+  .btn-key:active { transform: scale(.97); }
+  .btn-key .glyph { width: 20px; height: 20px; }
+  .save-status { margin-top: 10px; font-size: 13px; font-weight: 600; line-height: 1.45; }
+  .save-status:empty { display: none; }
+  .save-status.is-ok { color: var(--green); }
+  .save-status.is-err { color: var(--red); }
+
+  /* ---------- Month + records ---------- */
+  .month-box { background: var(--fill); border-radius: 12px; padding: 14px 16px; }
+  .month-label { font-size: 13px; font-weight: 500; color: var(--quiet); }
+  .month-value {
+    margin-top: 4px;
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .month-sub { margin-top: 4px; font-size: 13px; color: var(--quiet); }
+  .rec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 18px; }
+  .records { display: flex; flex-direction: column; }
+  .rec { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 6px 0; }
+  .rec-main { flex: 1; min-width: 0; }
+  .rec-date { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; font-size: 14px; font-weight: 600; }
+  .rec-sub { margin-top: 2px; font-size: 12.5px; color: var(--quiet); }
+  .rec-net { font-size: 15.5px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+  .rec-net.is-neg { color: var(--red); }
+  .tag-today { font-size: 11px; font-weight: 600; color: var(--quiet); background: var(--fill); border-radius: 999px; padding: 3px 7px; }
+  .icon-btn {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--quiet);
+    display: grid;
+    place-items: center;
+    transition: transform 120ms ease-out;
+  }
+  .icon-btn:active { transform: scale(.94); }
+  .rec-confirm { justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+  .rec-confirm-text { flex: 1; min-width: 140px; font-size: 13.5px; color: var(--quiet); line-height: 1.4; }
+  .mini-btn {
+    flex: none;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 700;
+    transition: transform 120ms ease-out;
+  }
+  .mini-btn:active { transform: scale(.97); }
+  .mini-btn.danger { background: var(--red); color: var(--card); }
+  .empty { font-size: 13px; color: var(--quiet); line-height: 1.55; padding: 12px 0 2px; }
+  .link-btn {
+    min-height: 44px;
+    padding: 0 2px;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: transform 120ms ease-out;
+  }
+  .link-btn:active { transform: scale(.97); }
+
+  /* ---------- Menu tab ---------- */
+  .menu-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .input-block { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .input-block.span-2 { grid-column: 1 / -1; }
+  .block-label { font-size: 13.5px; font-weight: 600; color: var(--quiet); padding-left: 2px; }
+  .channels { margin-top: 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .chan { background: var(--fill); border-radius: 12px; padding: 12px 14px; min-width: 0; }
+  .chan-name { font-size: 13.5px; font-weight: 600; color: var(--quiet); }
+  .chan-net {
+    margin-top: 4px;
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .chan-num { min-width: 0; overflow-wrap: anywhere; }
+  .chan-net.is-neg { color: var(--red); }
+  .chan-sub { margin-top: 2px; font-size: 13px; color: var(--quiet); }
+  .chan-target { margin-top: 6px; font-size: 12.5px; color: var(--quiet); line-height: 1.4; }
+  .chan-target b { color: var(--text); font-weight: 700; }
+  #menuHint { margin-top: 14px; }
+  .menu-foot { margin-top: 4px; }
+
+  /* ---------- PRO upsell ---------- */
+  .pro-banner {
+    margin-top: 18px;
+    border-radius: 20px;
+    padding: 20px;
+    color: #FFFFFF;
+    background-color: #0F172A;
+    background-image:
+      radial-gradient(90% 120% at 92% 0%, rgb(59 130 246 / .38) 0%, rgb(59 130 246 / 0) 60%),
+      radial-gradient(80% 120% at 0% 100%, rgb(14 165 233 / .26) 0%, rgb(14 165 233 / 0) 62%),
+      linear-gradient(135deg, #0F172A 0%, #172554 55%, #1E3A8A 100%);
+    background-repeat: no-repeat;
+    min-width: 0;
+  }
+  .pro-banner-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .pro-eyebrow { font-size: 11px; font-weight: 800; letter-spacing: .09em; color: #93C5FD; }
+  .pro-eyebrow.on-light { color: #1D4ED8; }
+  .pro-price { font-size: 15px; font-weight: 800; white-space: nowrap; }
+  .pro-price small { font-weight: 500; opacity: .72; font-size: 12px; }
+  .pro-banner h2 { margin-top: 8px; font-size: 19px; font-weight: 800; letter-spacing: -0.01em; }
+  .pro-sub { margin-top: 4px; font-size: 13.5px; color: rgb(255 255 255 / .78); line-height: 1.45; }
+  .pro-list { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .pro-list li { position: relative; padding-left: 22px; font-size: 13.5px; line-height: 1.45; color: rgb(255 255 255 / .92); }
+  .pro-list li::before {
+    content: ''; position: absolute; left: 2px; top: 4px; width: 11px; height: 6px;
+    border-left: 2px solid #93C5FD; border-bottom: 2px solid #93C5FD; transform: rotate(-45deg);
+  }
+  .btn-pro {
+    width: 100%;
+    min-height: 52px;
+    margin-top: 16px;
+    border: 0;
+    border-radius: 12px;
+    background: #FFFFFF;
+    color: #111214;
+    font-size: 15.5px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 120ms ease-out;
+  }
+  .btn-pro:active { transform: scale(.97); }
+  .pro-fine { margin-top: 8px; font-size: 12px; color: rgb(255 255 255 / .62); text-align: center; }
+
+  /* ---------- Modal ---------- */
+  .modal { position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-end; justify-content: center; padding: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .modal-backdrop { position: absolute; inset: 0; background: rgb(8 10 14 / .62); }
+  .modal-card {
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: var(--card);
+    color: var(--text);
+    border-radius: 20px;
+    padding: 22px 20px 18px;
+    box-shadow: 0 20px 60px rgb(0 0 0 / .32);
+  }
+  .modal-x {
+    position: absolute; top: 10px; right: 10px; width: 44px; height: 44px;
+    border: 0; border-radius: 50%; background: var(--fill); color: var(--text);
+    font-size: 22px; line-height: 1; display: grid; place-items: center;
+  }
+  .modal-card h2 { margin-top: 8px; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; padding-right: 36px; }
+  .modal-card p { margin-top: 8px; font-size: 14px; color: var(--quiet); line-height: 1.5; }
+  .modal-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .modal-list li { position: relative; padding-left: 22px; font-size: 13.5px; line-height: 1.45; color: var(--text); }
+  .modal-list li::before {
+    content: ''; position: absolute; left: 2px; top: 4px; width: 11px; height: 6px;
+    border-left: 2px solid var(--green); border-bottom: 2px solid var(--green); transform: rotate(-45deg);
+  }
+  .modal-note { font-size: 12.5px !important; }
+  .modal-card .btn-key { margin-top: 16px; }
+
+  /* ---------- Web footer ---------- */
+  .web-foot {
+    margin-top: 22px;
+    padding: 0 8px;
+    text-align: center;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--quiet);
+  }
+
+  @media (min-width: 720px) {
+    .brand-sub { display: inline; }
+  }
+  @media (max-width: 719px) {
+    .brand-sub { display: none; }
+  }
+  @media (min-width: 600px) {
+    .modal { align-items: center; }
+  }
+
+  /* ---------- Wide screens ---------- */
+  @media (min-width: 960px) {
+    .app { padding-left: 24px; padding-right: 24px; }
+    .top { padding-bottom: 16px; }
+    .layout {
+      display: grid;
+      grid-template-columns: 400px minmax(0, 1fr);
+      gap: 16px 24px;
+      align-items: start;
+    }
+    .hero { grid-column: 1; grid-row: 1 / span 2; position: sticky; top: 20px; }
+    .tabbar { grid-column: 2; grid-row: 1; }
+    .tabs { background: var(--card); }
+    .content { grid-column: 2; grid-row: 2; }
+    .pro-banner { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 6px 24px; align-items: center; padding: 24px 26px; }
+    .pro-banner-head { grid-column: 1 / -1; }
+    .pro-banner h2, .pro-sub, .pro-list { grid-column: 1; }
+    .btn-pro, .pro-fine { grid-column: 2; }
+    .btn-pro { grid-row: 2 / span 2; align-self: center; margin-top: 0; }
+    .pro-fine { grid-row: 4; margin-top: 0; text-align: center; }
+    .pro-list { margin-top: 10px; }
+  }
+  @media (max-width: 959px) {
+    .tabbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      margin: -6px 0;
+      padding: 6px 0;
+      background: var(--ground);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="glyph-rotate-ccw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+      <path d="M3 3v5h5"/>
+    </symbol>
+    <symbol id="glyph-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m6 9 6 6 6-6"/>
+    </symbol>
+    <symbol id="glyph-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 6 9 17l-5-5"/>
+    </symbol>
+    <symbol id="glyph-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 6h18"/>
+      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+      <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+      <path d="M10 11v6"/>
+      <path d="M14 11v6"/>
+    </symbol>
+    <symbol id="glyph-trend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 17l6-7 5 4 7-11"/>
+      <path d="M15 3h6v6"/>
+    </symbol>
+  </defs>
+</svg>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true"><svg class="glyph"><use href="#glyph-trend"></use></svg></span>
+      <h1>RestoProfit</h1>
+      <span class="brand-sub">Daily Delivery Margin &amp; Net Profit</span>
+    </div>
+    <p class="top-date" id="todayLabel"></p>
+  </header>
+
+  <div class="layout">
+    <section class="hero" aria-label="Today's net profit result">
+      <div class="hero-head">
+        <p class="hero-label">Today's take-home</p>
+        <span class="hero-chip" id="heroMargin">Net margin —</span>
+      </div>
+      <p class="hero-figure"><span id="heroNet">$0.00</span></p>
+      <p class="hero-sub" id="heroSub">Sales $0.00 · Costs $0.00</p>
+      <div class="hero-bar" id="heroBar" aria-hidden="true">
+        <span class="seg seg-net" id="barNet"></span>
+        <span class="seg seg-ing" id="barIng"></span>
+        <span class="seg seg-del" id="barDel"></span>
+        <span class="seg seg-fix" id="barFix"></span>
+      </div>
+      <div class="hero-grid">
+        <div class="hero-row"><span class="hero-k">Food &amp; packaging</span><span class="hero-v"><span id="heroIng">$0.00</span><span class="hero-pct" id="heroIngPct"></span></span></div>
+        <div class="hero-row"><span class="hero-k">Platform fees</span><span class="hero-v"><span id="heroDel">$0.00</span><span class="hero-pct" id="heroDelPct"></span></span></div>
+        <div class="hero-row"><span class="hero-k">Daily fixed overhead</span><span class="hero-v"><span id="heroFix">$0.00</span><span class="hero-pct" id="heroFixPct"></span></span></div>
+      </div>
+    </section>
+
+    <div class="tabbar">
+      <div class="tabs" role="tablist" aria-label="Calculator views">
+        <button class="tab is-on" type="button" role="tab" id="tabClose" aria-selected="true" aria-controls="panelClose" tabindex="0">Daily Close</button>
+        <button class="tab" type="button" role="tab" id="tabMenu" aria-selected="false" aria-controls="panelMenu" tabindex="-1">Menu Margin</button>
+      </div>
+    </div>
+
+    <main class="content">
+      <!-- ================= TAB 1: Daily Close ================= -->
+      <section class="panel" id="panelClose" role="tabpanel" aria-labelledby="tabClose">
+
+        <section class="card" id="salesCard" aria-labelledby="hSales">
+          <div class="card-head">
+            <h2 id="hSales">Today's Sales</h2>
+            <span class="card-note" id="salesTotal">Total $0.00</span>
+          </div>
+
+          <div class="sale-block" data-field="dine">
+            <div class="sale-top">
+              <label class="sale-name" for="inDine">Dine-in / Direct Pickup</label>
+              <div class="sale-tools">
+                <div class="quick" role="group" aria-label="Add to Dine-in / Direct Pickup sales">
+                  <button type="button" class="qbtn" data-add="5000">+$50</button>
+                  <button type="button" class="qbtn" data-add="10000">+$100</button>
+                  <button type="button" class="qbtn" data-add="50000">+$500</button>
+                </div>
+                <div class="count-box">
+                  <input id="inDineN" data-int="sales" data-field="dineN" data-min="0" data-max="9999" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Dine-in / Direct Pickup order count">
+                  <span class="unit-s">orders</span>
+                </div>
+              </div>
+            </div>
+            <div class="money-box">
+              <span class="cur" aria-hidden="true">$</span>
+              <input id="inDine" data-money="sales" data-field="dine" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0.00" aria-label="Dine-in / Direct Pickup sales">
+              <button type="button" class="reset-btn" data-reset aria-label="Clear Dine-in / Direct Pickup"><svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg></button>
+            </div>
+            <p class="ch-fee" id="noteDine">No platform fee in Free · PRO adds card processing (2.9% + $0.30 / order)</p>
+          </div>
+
+          <div class="sale-block" data-field="dd">
+            <div class="sale-top">
+              <label class="sale-name" for="inDd">DoorDash</label>
+              <div class="sale-tools">
+                <div class="quick" role="group" aria-label="Add to DoorDash sales">
+                  <button type="button" class="qbtn" data-add="5000">+$50</button>
+                  <button type="button" class="qbtn" data-add="10000">+$100</button>
+                  <button type="button" class="qbtn" data-add="50000">+$500</button>
+                </div>
+                <div class="count-box">
+                  <input id="inDdN" data-int="sales" data-field="ddN" data-min="0" data-max="9999" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="DoorDash order count">
+                  <span class="unit-s">orders</span>
+                </div>
+              </div>
+            </div>
+            <div class="money-box">
+              <span class="cur" aria-hidden="true">$</span>
+              <input id="inDd" data-money="sales" data-field="dd" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0.00" aria-label="DoorDash sales">
+              <button type="button" class="reset-btn" data-reset aria-label="Clear DoorDash"><svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg></button>
+            </div>
+            <p class="ch-fee" id="feeDd" hidden></p>
+          </div>
+
+          <div class="sale-block" data-field="ue">
+            <div class="sale-top">
+              <label class="sale-name" for="inUe">Uber Eats</label>
+              <div class="sale-tools">
+                <div class="quick" role="group" aria-label="Add to Uber Eats sales">
+                  <button type="button" class="qbtn" data-add="5000">+$50</button>
+                  <button type="button" class="qbtn" data-add="10000">+$100</button>
+                  <button type="button" class="qbtn" data-add="50000">+$500</button>
+                </div>
+                <div class="count-box">
+                  <input id="inUeN" data-int="sales" data-field="ueN" data-min="0" data-max="9999" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Uber Eats order count">
+                  <span class="unit-s">orders</span>
+                </div>
+              </div>
+            </div>
+            <div class="money-box">
+              <span class="cur" aria-hidden="true">$</span>
+              <input id="inUe" data-money="sales" data-field="ue" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0.00" aria-label="Uber Eats sales">
+              <button type="button" class="reset-btn" data-reset aria-label="Clear Uber Eats"><svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg></button>
+            </div>
+            <p class="ch-fee" id="feeUe" hidden></p>
+          </div>
+
+          <div class="sale-block" data-field="gh">
+            <div class="sale-top">
+              <label class="sale-name" for="inGh">Grubhub</label>
+              <div class="sale-tools">
+                <div class="quick" role="group" aria-label="Add to Grubhub sales">
+                  <button type="button" class="qbtn" data-add="5000">+$50</button>
+                  <button type="button" class="qbtn" data-add="10000">+$100</button>
+                  <button type="button" class="qbtn" data-add="50000">+$500</button>
+                </div>
+                <div class="count-box">
+                  <input id="inGhN" data-int="sales" data-field="ghN" data-min="0" data-max="9999" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Grubhub order count">
+                  <span class="unit-s">orders</span>
+                </div>
+              </div>
+            </div>
+            <div class="money-box">
+              <span class="cur" aria-hidden="true">$</span>
+              <input id="inGh" data-money="sales" data-field="gh" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0.00" aria-label="Grubhub sales">
+              <button type="button" class="reset-btn" data-reset aria-label="Clear Grubhub"><svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg></button>
+            </div>
+            <p class="ch-fee" id="feeGh" hidden></p>
+          </div>
+
+          <p class="hint sales-note" id="salesNote" hidden>Sample numbers are filled in. Replace them with yours and your take-home updates instantly.</p>
+        </section>
+
+        <section class="card" aria-labelledby="hSettings">
+          <button type="button" class="card-toggle" id="setToggle" aria-expanded="false" aria-controls="setBody">
+            <span class="toggle-text">
+              <span class="toggle-title" id="hSettings">Food cost, plans &amp; overhead</span>
+              <span class="toggle-sum" id="setSummary"></span>
+            </span>
+            <svg class="glyph chev" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+          </button>
+
+          <div class="set-body" id="setBody" hidden>
+            <div class="set-sec">
+              <p class="sec-label">Food &amp; packaging cost preset</p>
+              <div class="chips" id="presetChips" role="group" aria-label="Food cost preset">
+                <button type="button" class="chip" data-preset="pizza" aria-pressed="false">Pizza / Fast Casual 30%</button>
+                <button type="button" class="chip" data-preset="chicken" aria-pressed="false">Chicken / Wings 36%</button>
+                <button type="button" class="chip" data-preset="cafe" aria-pressed="false">Coffee / Café 25%</button>
+                <button type="button" class="chip" data-preset="amount" aria-pressed="false">Custom</button>
+              </div>
+              <div class="set-row" id="rateRow">
+                <label for="inCostRate">Food cost %</label>
+                <div class="mini-box">
+                  <input id="inCostRate" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+                  <span class="unit-s">%</span>
+                </div>
+              </div>
+              <div class="set-row" id="amountRow" hidden>
+                <label for="inTodayCost">Today's food &amp; packaging cost<span class="lbl-sub">Food + packaging spent today</span></label>
+                <div class="mini-box">
+                  <span class="cur" aria-hidden="true">$</span>
+                  <input id="inTodayCost" data-money="set" data-field="todayCost" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">
+                </div>
+              </div>
+              <p class="hint" id="costHint"></p>
+            </div>
+
+            <div class="set-sec">
+              <p class="sec-label">Delivery platform plans (US rates, checked Dec 2026)</p>
+              <p class="sub-label">DoorDash plan</p>
+              <div class="chips" id="ddPlanChips" role="group" aria-label="DoorDash plan">
+                <button type="button" class="chip" data-plan="basic" aria-pressed="false">Basic 15%</button>
+                <button type="button" class="chip" data-plan="plus" aria-pressed="false">Plus 25%</button>
+                <button type="button" class="chip" data-plan="premier" aria-pressed="false">Premier 30%</button>
+              </div>
+              <p class="sub-label">Uber Eats plan</p>
+              <div class="chips" id="uePlanChips" role="group" aria-label="Uber Eats plan">
+                <button type="button" class="chip" data-plan="lite" aria-pressed="false">Lite 20%</button>
+                <button type="button" class="chip" data-plan="lite15" aria-pressed="false">Lite 15% · select cities</button>
+                <button type="button" class="chip" data-plan="plus" aria-pressed="false">Plus 25%</button>
+                <button type="button" class="chip" data-plan="premium" aria-pressed="false">Premium 30%</button>
+              </div>
+              <p class="sub-label">Grubhub plan</p>
+              <div class="chips" id="ghPlanChips" role="group" aria-label="Grubhub plan">
+                <button type="button" class="chip" data-plan="basic" aria-pressed="false">Basic 5%</button>
+                <button type="button" class="chip" data-plan="plus" aria-pressed="false">Plus 15%</button>
+                <button type="button" class="chip" data-plan="allaccess" aria-pressed="false">All-access 20%</button>
+              </div>
+              <div class="set-row">
+                <span class="set-label" id="lblGhDelivery">Grubhub Delivery (+10% delivery fee)</span>
+                <button type="button" class="switch" role="switch" id="swGhDelivery" aria-checked="true" aria-labelledby="lblGhDelivery"><span class="track"><span class="knob"></span></span></button>
+              </div>
+              <p class="hint">DoorDash and Uber Eats commissions include card processing. Grubhub adds 3.05% + $0.30 per order processing on every order. Uber Eats Plus adds 5% on Uber One orders (30% total). App pickup orders: DoorDash 6% · Uber Eats 7% with validated in-store pricing (10% otherwise) · Grubhub plan % + processing. Turn off Grubhub Delivery if your own drivers deliver.</p>
+            </div>
+
+            <div class="set-sec">
+              <div class="set-row">
+                <span class="set-label" id="lblFixed">Include daily fixed overhead</span>
+                <button type="button" class="switch" role="switch" id="swFixed" aria-checked="true" aria-labelledby="lblFixed"><span class="track"><span class="knob"></span></span></button>
+              </div>
+              <div id="fixedFields">
+                <div class="set-row">
+                  <label for="inDailyFixed">Daily fixed overhead<span class="lbl-sub">Rent, labor, utilities, etc.</span></label>
+                  <div class="mini-box">
+                    <span class="cur" aria-hidden="true">$</span>
+                    <input id="inDailyFixed" data-money="set" data-field="dailyFixed" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">
+                  </div>
+                </div>
+                <p class="hint" id="fixedHint"></p>
+                <p class="hint">Tip: monthly fixed costs ÷ open days per month (e.g. $18,000 ÷ 28 ≈ $643).</p>
+              </div>
+              <p class="hint" id="fixedOffHint" hidden>Fixed overhead is excluded right now. Turn it on to subtract a daily share from today's profit.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="hSave">
+          <div class="card-head">
+            <h2 id="hSave">Save today's close</h2>
+          </div>
+          <p class="save-note" id="saveNote"></p>
+          <button type="button" class="btn-key" id="saveBtn">
+            <svg class="glyph" id="saveIcon" aria-hidden="true" hidden><use href="#glyph-check"></use></svg>
+            <span id="saveBtnLabel">Save today's close</span>
+          </button>
+          <p class="save-status" id="saveStatus" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="card" aria-labelledby="hRecords">
+          <div class="card-head">
+            <h2 id="hRecords">Monthly Cumulative Net Profit</h2>
+          </div>
+          <div class="month-box">
+            <p class="month-label" id="monthLabel">This month's cumulative net profit</p>
+            <p class="month-value"><span id="monthNet">$0.00</span></p>
+            <p class="month-sub" id="monthSub"></p>
+          </div>
+          <div class="rec-head">
+            <h3>Recent closes</h3>
+            <button type="button" class="link-btn" id="recMore" hidden></button>
+          </div>
+          <ul class="records" id="records"></ul>
+          <p class="empty" id="recEmpty">No saved closes yet. Press “Save today's close” above and today's numbers will show up here.</p>
+        </section>
+      </section>
+
+      <!-- ================= TAB 2: Menu Margin ================= -->
+      <section class="panel" id="panelMenu" role="tabpanel" aria-labelledby="tabMenu" hidden>
+        <section class="card" aria-labelledby="hMenu">
+          <div class="card-head">
+            <h2 id="hMenu">Single Menu Margin</h2>
+            <span class="card-note">Profit per order</span>
+          </div>
+
+          <div class="menu-inputs">
+            <div class="input-block">
+              <label class="block-label" for="inPrice">Menu price</label>
+              <div class="money-box">
+                <span class="cur" aria-hidden="true">$</span>
+                <input id="inPrice" data-money="menu" data-field="price" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0.00">
+              </div>
+            </div>
+            <div class="input-block">
+              <label class="block-label" for="inMenuCost">Food + packaging cost</label>
+              <div class="money-box">
+                <span class="cur" aria-hidden="true">$</span>
+                <input id="inMenuCost" data-money="menu" data-field="cost" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0.00">
+              </div>
+            </div>
+            <div class="input-block span-2">
+              <label class="block-label" for="inTarget">Target net profit per order</label>
+              <div class="money-box">
+                <span class="cur" aria-hidden="true">$</span>
+                <input id="inTarget" data-money="menu" data-field="target" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0.00">
+              </div>
+            </div>
+          </div>
+
+          <div class="channels">
+            <div class="chan">
+              <p class="chan-name">DoorDash</p>
+              <p class="chan-net" id="netDd"><span class="chan-num">$0.00</span></p>
+              <p class="chan-sub" id="subDd">Margin 0.0%</p>
+              <p class="chan-target" id="tgtDd" hidden></p>
+            </div>
+            <div class="chan">
+              <p class="chan-name">Uber Eats</p>
+              <p class="chan-net" id="netUe"><span class="chan-num">$0.00</span></p>
+              <p class="chan-sub" id="subUe">Margin 0.0%</p>
+              <p class="chan-target" id="tgtUe" hidden></p>
+            </div>
+            <div class="chan">
+              <p class="chan-name">Grubhub</p>
+              <p class="chan-net" id="netGh"><span class="chan-num">$0.00</span></p>
+              <p class="chan-sub" id="subGh">Margin 0.0%</p>
+              <p class="chan-target" id="tgtGh" hidden></p>
+            </div>
+            <div class="chan">
+              <p class="chan-name">Dine-in / Direct</p>
+              <p class="chan-net" id="netDine"><span class="chan-num">$0.00</span></p>
+              <p class="chan-sub" id="subDine">Margin 0.0%</p>
+              <p class="chan-target" id="tgtDine" hidden></p>
+            </div>
+          </div>
+
+          <p class="hint" id="menuHint"></p>
+          <div class="menu-foot">
+            <button type="button" class="link-btn" id="goSettings">Change fee settings</button>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <section class="pro-banner" aria-labelledby="proTitle">
+    <div class="pro-banner-head">
+      <span class="pro-eyebrow">RESTROPROFIT PRO</span>
+      <span class="pro-price">$9.99 <small>one-time</small></span>
+    </div>
+    <h2 id="proTitle">Upgrade to PRO — $9.99 one-time</h2>
+    <p class="pro-sub">Unlimited Menu Matrix · Monthly CSV Export · Card &amp; Tax Reserve · Offline File</p>
+    <ul class="pro-list">
+      <li>Unlimited menu save &amp; 4-channel comparison matrix</li>
+      <li>Monthly close report + Excel-ready CSV download</li>
+      <li>Credit card processing (2.9% + $0.30) &amp; sales / income tax reserves</li>
+      <li>JSON backup &amp; restore · works offline in one HTML file</li>
+    </ul>
+    <button type="button" class="btn-pro" id="proOpenBtn">Get RestoProfit PRO — $9.99</button>
+    <p class="pro-fine">One-time payment · No subscription · Checkout opens soon</p>
+  </section>
+
+  <p class="web-foot">Free open beta · Your sales and close data never leave this device — saved in your browser only</p>
+</div>
+
+<div class="modal" id="proModal" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
+    <button type="button" class="modal-x" id="proModalX" aria-label="Close">×</button>
+    <span class="pro-eyebrow on-light">RESTROPROFIT PRO · $9.99 ONE-TIME</span>
+    <h2 id="proModalTitle">PRO checkout is almost ready</h2>
+    <p>The $9.99 one-time payment link isn't live yet. Here's what you'll get when it opens:</p>
+    <ul class="modal-list">
+      <li>Unlimited menu save &amp; 4-channel comparison matrix</li>
+      <li>Monthly close report + Excel-ready CSV download</li>
+      <li>Credit card processing (2.9% + $0.30) &amp; sales / income tax reserves</li>
+      <li>JSON backup &amp; restore · offline single HTML file</li>
+    </ul>
+    <p class="modal-note">Nothing to pay today. The free calculator above stays free, and your data stays on this device.</p>
+    <button type="button" class="btn-key" id="proModalClose">Continue with Free</button>
+  </div>
+</div>
+
+<noscript><p style="padding:16px;text-align:center">This calculator needs JavaScript. Please turn on JavaScript in your browser settings.</p></noscript>
+
+<script id="rp-core">
+/* =====================================================================
+   RP core — pure calculation & storage logic (no DOM · unit-testable)
+   Amounts are integer US cents throughout.
+   ===================================================================== */
+var RP = (function () {
+  'use strict';
+
+  /* ---------- helpers ---------- */
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  function roundCents(n) { var v = Number(n); return isFinite(v) ? Math.round(v) : 0; }
+  function numOr(v, def, min, max) { var n = parseFloat(v); if (!isFinite(n) || n < min || n > max) return def; return n; }
+  function intOr(v, def, min, max) { var n = parseInt(v, 10); if (!isFinite(n) || n < min || n > max) return def; return n; }
+  function hasOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function escHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function trimNum(n) {
+    var v = Number(n);
+    if (!isFinite(v)) return '0';
+    return String(Math.round(v * 100) / 100);
+  }
+
+  function absFmt(cents) {
+    var c = Math.round(Math.abs(Number(cents) || 0));
+    var whole = Math.floor(c / 100);
+    var frac = c % 100;
+    var w = String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return w + '.' + (frac < 10 ? '0' + frac : String(frac));
+  }
+  function fmtNum(cents) { /* 1,234.56 — for inputs and tables */
+    var c = Math.round(Number(cents) || 0);
+    return (c < 0 ? '-' : '') + absFmt(c);
+  }
+  function fmtMoney(cents) { /* $1,234.56 / -$1,234.56 */
+    var c = Math.round(Number(cents) || 0);
+    return (c < 0 ? '-$' : '$') + absFmt(c);
+  }
+  function fmtPct(n) { return (Math.round((Number(n) || 0) * 10) / 10).toFixed(1); }
+
+  /* ---------- dates ---------- */
+  var WD_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var WD_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var MO_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var MO_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+  function dateKey(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function todayKey(now) { return dateKey(now || new Date()); }
+  function isDateKey(k) { return /^\d{4}-\d{2}-\d{2}$/.test(k); }
+  function dateParts(key) {
+    var p = String(key).split('-');
+    return { y: Number(p[0]), m: Number(p[1]), d: Number(p[2]) };
+  }
+  function weekdayShort(key) {
+    var p = dateParts(key);
+    return WD_SHORT[new Date(p.y, p.m - 1, p.d).getDay()];
+  }
+  function dateLabelFromKey(key) { /* "Fri, Dec 19" */
+    var p = dateParts(key);
+    return WD_SHORT[new Date(p.y, p.m - 1, p.d).getDay()] + ', ' + MO_SHORT[p.m - 1] + ' ' + p.d;
+  }
+  function todayLabel(now) { /* "Friday, December 19, 2026" */
+    var d = now || new Date();
+    return WD_FULL[d.getDay()] + ', ' + MO_FULL[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+  }
+  function monthLabelFromYm(ym) { /* "December 2026" */
+    var p = String(ym).split('-');
+    return MO_FULL[Number(p[1]) - 1] + ' ' + p[0];
+  }
+  function monthFull(monthIndex) { return MO_FULL[monthIndex]; }
+
+  /* ---------- constants & defaults (US, 2025–2026) ---------- */
+  var DD_PLANS = [
+    { key: 'basic', name: 'Basic', rate: 15 },
+    { key: 'plus', name: 'Plus', rate: 25 },
+    { key: 'premier', name: 'Premier', rate: 30 }
+  ];
+  var UE_PLANS = [
+    { key: 'lite', name: 'Lite', rate: 20 },
+    { key: 'lite15', name: 'Lite 15% (select cities)', rate: 15 },
+    { key: 'plus', name: 'Plus', rate: 25 },
+    { key: 'premium', name: 'Premium', rate: 30 }
+  ];
+  var GH_PLANS = [
+    { key: 'basic', name: 'Basic', rate: 5 },
+    { key: 'plus', name: 'Plus', rate: 15 },
+    { key: 'allaccess', name: 'All-access', rate: 20 }
+  ];
+  var PLANS = { dd: DD_PLANS, ue: UE_PLANS, gh: GH_PLANS };
+  var GH_DELIVERY_RATE = 10;   /* % — Grubhub Delivery fee, on top of marketing commission */
+  var GH_PROC_RATE = 3.05;     /* % — Grubhub order processing fee on every order */
+  var GH_PROC_FLAT = 30;       /* cents — $0.30 per Grubhub order */
+  var DD_PICKUP_RATE = 6;      /* % — DoorDash pickup commission (all plans) */
+  var UE_PICKUP_RATE = 7;      /* % — Uber Eats pickup (validated in-store pricing) */
+  var CARD_PROC_RATE = 2.9;    /* % — typical US flat card processing (online type) */
+  var CARD_PROC_FLAT = 30;     /* cents — $0.30 per transaction */
+
+  var PRESETS = { pizza: 30, chicken: 36, cafe: 25 };
+  var PRESET_NAME = { pizza: 'Pizza / Fast Casual', chicken: 'Chicken / Wings', cafe: 'Coffee / Café' };
+
+  var DEFAULT_SALES = { dine: 85000, dineN: 38, dd: 165000, ddN: 58, ue: 98000, ueN: 34, gh: 52000, ghN: 20 };
+  var DEFAULT_SETTINGS = {
+    costMode: 'rate', costRate: 36, todayCost: 0,
+    ddPlan: 'basic', uePlan: 'lite', ghPlan: 'basic', ghDelivery: true,
+    fixedOn: true, dailyFixed: 65000
+  };
+  var DEFAULT_MENU = { price: 1899, cost: 684, target: 500 };
+
+  var SALES_MONEY = ['dine', 'dd', 'ue', 'gh'];
+  var SALES_COUNT = ['dineN', 'ddN', 'ueN', 'ghN'];
+  var SALES_FIELDS = SALES_MONEY.concat(SALES_COUNT);
+  var MENU_CHANNELS = [
+    { key: 'Dd', name: 'DoorDash' },
+    { key: 'Ue', name: 'Uber Eats' },
+    { key: 'Gh', name: 'Grubhub' },
+    { key: 'Dine', name: 'Dine-in / Direct' }
+  ];
+  var MAX_CENTS = 99999999999; /* $999,999,999.99 */
+  var LS_PREFIX = 'rp:';
+
+  function planInfo(ch, key) {
+    var list = PLANS[ch] || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].key === key) return list[i];
+    }
+    return list[0];
+  }
+  function planRate(ch, key) { return planInfo(ch, key).rate; }
+  function hasPlan(ch, key) {
+    var list = PLANS[ch] || [];
+    for (var i = 0; i < list.length; i++) { if (list[i].key === key) return true; }
+    return false;
+  }
+
+  /* ---------- channel fees (cents in → cents out) ---------- */
+  function feeDd(cents, st) { return roundCents(cents * planRate('dd', st.ddPlan) / 100); }
+  function feeUe(cents, st) { return roundCents(cents * planRate('ue', st.uePlan) / 100); }
+  function feeGh(cents, orders, st) {
+    var rate = planRate('gh', st.ghPlan) + (st.ghDelivery ? GH_DELIVERY_RATE : 0) + GH_PROC_RATE;
+    return roundCents(cents * rate / 100 + (orders || 0) * GH_PROC_FLAT);
+  }
+  function feeGhRate(st) {
+    return planRate('gh', st.ghPlan) + (st.ghDelivery ? GH_DELIVERY_RATE : 0) + GH_PROC_RATE;
+  }
+
+  /* ---------- daily close ---------- */
+  function computeToday(sales, st) {
+    var s = sales;
+    var total = s.dine + s.dd + s.ue + s.gh;
+    var food = st.costMode === 'rate' ? roundCents(total * st.costRate / 100) : roundCents(st.todayCost);
+    var fDd = feeDd(s.dd, st);
+    var fUe = feeUe(s.ue, st);
+    var fGh = feeGh(s.gh, s.ghN, st);
+    var fees = fDd + fUe + fGh;
+    var fixed = st.fixedOn ? roundCents(st.dailyFixed) : 0;
+    var net = total - food - fees - fixed;
+    var margin = total > 0 ? (net / total * 100) : 0;
+    return {
+      total: total, food: food,
+      feeDd: fDd, feeUe: fUe, feeGh: fGh, fees: fees,
+      fixed: fixed, net: net, margin: margin
+    };
+  }
+
+  function computeMenu(m, st) {
+    var price = m.price, cost = m.cost, target = m.target;
+    var defs = {
+      Dd: { rate: planRate('dd', st.ddPlan) / 100, flat: 0 },
+      Ue: { rate: planRate('ue', st.uePlan) / 100, flat: 0 },
+      Gh: { rate: feeGhRate(st) / 100, flat: GH_PROC_FLAT },
+      Dine: { rate: 0, flat: 0 }
+    };
+    var out = {};
+    MENU_CHANNELS.forEach(function (c) {
+      var d = defs[c.key];
+      var fee = roundCents(price * d.rate + d.flat);
+      var net = price - cost - fee;
+      var margin = price > 0 ? (net / price * 100) : 0;
+      var targetPrice = null;
+      if (target > 0 && d.rate < 0.95) {
+        targetPrice = Math.ceil((cost + d.flat + target) / (1 - d.rate));
+      }
+      out[c.key] = { net: net, fee: fee, margin: margin, targetPrice: targetPrice };
+    });
+    return out;
+  }
+
+  function menuFeeSummary(st) {
+    var dd = planInfo('dd', st.ddPlan);
+    var ue = planInfo('ue', st.uePlan);
+    var gh = planInfo('gh', st.ghPlan);
+    return 'DoorDash ' + dd.name + ' ' + trimNum(dd.rate) + '% · Uber Eats ' + ue.name + ' ' + trimNum(ue.rate) +
+      '% · Grubhub ' + gh.name + ' ' + trimNum(gh.rate) + '%' + (st.ghDelivery ? ' + 10% delivery' : '') +
+      ' + 3.05% + $0.30/order · Dine-in / Direct 0%';
+  }
+
+  /* ---------- storage primitives (ls: localStorage-like) ---------- */
+  function storageKeys(ls) {
+    var out = [];
+    try {
+      for (var i = 0; i < ls.length; i++) {
+        var k = ls.key(i);
+        if (k) out.push(k);
+      }
+    } catch (e) {}
+    return out;
+  }
+  function getItem(ls, k) { try { return ls.getItem(k); } catch (e) { return null; } }
+  function setItem(ls, k, v) { try { return ls.setItem(k, v) !== false; } catch (e) { return false; } }
+  function removeItem(ls, k) { try { ls.removeItem(k); return true; } catch (e) { return false; } }
+
+  function sanitizeSales(obj) {
+    var out = {};
+    var k;
+    for (k in DEFAULT_SALES) { if (hasOwn(DEFAULT_SALES, k)) out[k] = 0; }
+    if (!obj || typeof obj !== 'object') return out;
+    SALES_MONEY.forEach(function (f) {
+      var v = Number(obj[f]);
+      if (isFinite(v) && v >= 0) out[f] = Math.min(MAX_CENTS, roundCents(v));
+    });
+    SALES_COUNT.forEach(function (f) {
+      var v = Number(obj[f]);
+      if (isFinite(v) && v >= 0) out[f] = Math.min(9999, Math.round(v));
+    });
+    return out;
+  }
+
+  function normalizeRecord(r, date) {
+    r = r || {};
+    var n = function (v) { var x = Number(v); return isFinite(x) ? x : 0; };
+    return {
+      date: date,
+      savedAt: n(r.savedAt),
+      inputs: (r.inputs && typeof r.inputs === 'object') ? r.inputs : null,
+      total: roundCents(n(r.total)),
+      food: roundCents(n(r.food)),
+      fees: roundCents(n(r.fees)),
+      fixed: roundCents(n(r.fixed)),
+      net: roundCents(n(r.net)),
+      margin: Math.round(n(r.margin) * 10) / 10
+    };
+  }
+
+  function loadSettings(ls) {
+    var s = {};
+    var k;
+    for (k in DEFAULT_SETTINGS) { if (hasOwn(DEFAULT_SETTINGS, k)) s[k] = DEFAULT_SETTINGS[k]; }
+    var mode = getItem(ls, 'rp:set:costMode');
+    if (mode === 'rate' || mode === 'amount') s.costMode = mode;
+    s.costRate = numOr(getItem(ls, 'rp:set:costRate'), s.costRate, 0, 100);
+    s.todayCost = roundCents(numOr(getItem(ls, 'rp:set:todayCost'), s.todayCost, 0, MAX_CENTS));
+    var v;
+    v = getItem(ls, 'rp:set:ddPlan'); if (hasPlan('dd', v)) s.ddPlan = v;
+    v = getItem(ls, 'rp:set:uePlan'); if (hasPlan('ue', v)) s.uePlan = v;
+    v = getItem(ls, 'rp:set:ghPlan'); if (hasPlan('gh', v)) s.ghPlan = v;
+    v = getItem(ls, 'rp:set:ghDelivery'); if (v === '0' || v === '1') s.ghDelivery = v === '1';
+    v = getItem(ls, 'rp:set:fixedOn'); if (v === '0' || v === '1') s.fixedOn = v === '1';
+    s.dailyFixed = roundCents(numOr(getItem(ls, 'rp:set:dailyFixed'), s.dailyFixed, 0, MAX_CENTS));
+    return s;
+  }
+
+  function loadMenu(ls) {
+    return {
+      price: roundCents(numOr(getItem(ls, 'rp:menu:price'), DEFAULT_MENU.price, 0, MAX_CENTS)),
+      cost: roundCents(numOr(getItem(ls, 'rp:menu:cost'), DEFAULT_MENU.cost, 0, MAX_CENTS)),
+      target: roundCents(numOr(getItem(ls, 'rp:menu:target'), DEFAULT_MENU.target, 0, MAX_CENTS))
+    };
+  }
+
+  function loadRecords(ls) {
+    var out = {};
+    storageKeys(ls).forEach(function (k) {
+      if (k.indexOf('rp:close:') !== 0) return;
+      var date = k.slice('rp:close:'.length);
+      if (!isDateKey(date)) return;
+      try {
+        var raw = getItem(ls, k);
+        var r = raw ? JSON.parse(raw) : null;
+        if (r && typeof r === 'object') out[date] = normalizeRecord(r, date);
+      } catch (e) {}
+    });
+    return out;
+  }
+
+  function draftKey(field, today) { return 'rp:draft:' + today + ':' + field; }
+
+  function loadSales(ss, records, today) {
+    var t = today || todayKey();
+    var out = sanitizeSales(null);
+    if (records && records[t] && records[t].inputs) out = sanitizeSales(records[t].inputs);
+    else out = sanitizeSales(DEFAULT_SALES);
+    SALES_FIELDS.forEach(function (f) {
+      var raw = null;
+      try { raw = ss ? ss.getItem(draftKey(f, t)) : null; } catch (e) {}
+      if (raw === null || raw === undefined) return;
+      var n = parseInt(raw, 10);
+      if (!isFinite(n) || n < 0) return;
+      var max = SALES_MONEY.indexOf(f) >= 0 ? MAX_CENTS : 9999;
+      out[f] = Math.min(max, n);
+    });
+    return out;
+  }
+
+  return {
+    pad2: pad2, roundCents: roundCents, numOr: numOr, intOr: intOr, hasOwn: hasOwn, escHtml: escHtml, trimNum: trimNum,
+    absFmt: absFmt, fmtNum: fmtNum, fmtMoney: fmtMoney, fmtPct: fmtPct,
+    dateKey: dateKey, todayKey: todayKey, isDateKey: isDateKey, dateLabelFromKey: dateLabelFromKey,
+    weekdayShort: weekdayShort, todayLabel: todayLabel, monthLabelFromYm: monthLabelFromYm, monthFull: monthFull,
+    DD_PLANS: DD_PLANS, UE_PLANS: UE_PLANS, GH_PLANS: GH_PLANS, PLANS: PLANS,
+    GH_DELIVERY_RATE: GH_DELIVERY_RATE, GH_PROC_RATE: GH_PROC_RATE, GH_PROC_FLAT: GH_PROC_FLAT,
+    DD_PICKUP_RATE: DD_PICKUP_RATE, UE_PICKUP_RATE: UE_PICKUP_RATE, CARD_PROC_RATE: CARD_PROC_RATE, CARD_PROC_FLAT: CARD_PROC_FLAT,
+    PRESETS: PRESETS, PRESET_NAME: PRESET_NAME,
+    DEFAULT_SALES: DEFAULT_SALES, DEFAULT_SETTINGS: DEFAULT_SETTINGS, DEFAULT_MENU: DEFAULT_MENU,
+    SALES_MONEY: SALES_MONEY, SALES_COUNT: SALES_COUNT, SALES_FIELDS: SALES_FIELDS,
+    MENU_CHANNELS: MENU_CHANNELS, MAX_CENTS: MAX_CENTS, LS_PREFIX: LS_PREFIX,
+    planInfo: planInfo, planRate: planRate, hasPlan: hasPlan,
+    feeDd: feeDd, feeUe: feeUe, feeGh: feeGh, feeGhRate: feeGhRate,
+    computeToday: computeToday, computeMenu: computeMenu, menuFeeSummary: menuFeeSummary,
+    storageKeys: storageKeys, getItem: getItem, setItem: setItem, removeItem: removeItem,
+    sanitizeSales: sanitizeSales, normalizeRecord: normalizeRecord,
+    loadSettings: loadSettings, loadMenu: loadMenu, loadRecords: loadRecords, draftKey: draftKey, loadSales: loadSales
+  };
+})();
+</script>
+
+<script id="rp-ui">
+(function () {
+  'use strict';
+  var R = window.RP;
+  function $(id) { return document.getElementById(id); }
+  function hasOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+
+  /* ---------- analytics (GA4, silent & non-blocking) ---------- */
+  function track(name, params) {
+    try {
+      if (typeof window.gtag === 'function') {
+        var p = params || {};
+        p.send_to = 'G-7MPP0CE7KP';
+        window.gtag('event', name, p);
+      }
+    } catch (e) {}
+  }
+
+  /* ---------- storage wrappers ---------- */
+  var LS = {
+    getItem: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    setItem: function (k, v) { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+    removeItem: function (k) { try { window.localStorage.removeItem(k); return true; } catch (e) { return false; } },
+    key: function (i) { try { return window.localStorage.key(i); } catch (e) { return null; } }
+  };
+  Object.defineProperty(LS, 'length', {
+    get: function () { try { return window.localStorage.length; } catch (e) { return 0; } }
+  });
+  var SS = {
+    getItem: function (k) { try { return window.sessionStorage.getItem(k); } catch (e) { return null; } },
+    setItem: function (k, v) { try { window.sessionStorage.setItem(k, v); return true; } catch (e) { return false; } },
+    removeItem: function (k) { try { window.sessionStorage.removeItem(k); return true; } catch (e) { return false; } },
+    key: function (i) { try { return window.sessionStorage.key(i); } catch (e) { return null; } }
+  };
+  Object.defineProperty(SS, 'length', {
+    get: function () { try { return window.sessionStorage.length; } catch (e) { return 0; } }
+  });
+
+  var MENU_KEYS = ['Dd', 'Ue', 'Gh', 'Dine'];
+
+  /* ---------- state ---------- */
+  var state = {
+    settings: null,
+    menu: null,
+    sales: null,
+    records: {},
+    tab: 'close',
+    settingsOpen: false,
+    pendingDelete: null,
+    recLimit: 7
+  };
+  var flashTimer = null;
+
+  /* ---------- loading saved values ---------- */
+  function sanitizeSettings(s) {
+    var out = {};
+    for (var k in R.DEFAULT_SETTINGS) if (hasOwn(R.DEFAULT_SETTINGS, k)) out[k] = R.DEFAULT_SETTINGS[k];
+    if (!s || typeof s !== 'object') return out;
+    for (var j in out) if (hasOwn(s, j)) out[j] = s[j];
+    return out;
+  }
+  function loadAll() {
+    state.records = R.loadRecords(LS);
+    state.settings = sanitizeSettings(R.loadSettings(LS));
+    state.menu = R.loadMenu(LS);
+    state.sales = R.loadSales(SS, state.records, R.todayKey());
+  }
+
+  /* ---------- render: hero ---------- */
+  function setBarSeg(node, ratio) {
+    if (!(ratio > 0.0005)) {
+      node.hidden = true;
+      node.style.flexGrow = '0';
+      return;
+    }
+    node.hidden = false;
+    node.style.flexGrow = String(ratio);
+  }
+
+  function renderHero() {
+    var r = R.computeToday(state.sales, state.settings);
+    $('heroNet').textContent = R.fmtMoney(r.net);
+    $('heroMargin').textContent = r.total > 0 ? 'Net margin ' + R.fmtPct(r.margin) + '%' : 'Net margin —';
+    var out = r.food + r.fees + r.fixed;
+    $('heroSub').textContent = 'Sales ' + R.fmtMoney(r.total) + ' · Costs ' + R.fmtMoney(out);
+    var pct = function (v) { return r.total > 0 ? (v / r.total * 100).toFixed(1) + '%' : '—'; };
+    $('heroIng').textContent = R.fmtMoney(r.food);
+    $('heroDel').textContent = R.fmtMoney(r.fees);
+    $('heroIngPct').textContent = pct(r.food);
+    $('heroDelPct').textContent = pct(r.fees);
+    if (state.settings.fixedOn) {
+      $('heroFix').textContent = R.fmtMoney(r.fixed);
+      $('heroFixPct').textContent = pct(r.fixed);
+    } else {
+      $('heroFix').textContent = 'Excluded';
+      $('heroFixPct').textContent = '';
+    }
+    var denom = Math.max(r.total, out, 1);
+    setBarSeg($('barNet'), r.total > 0 && r.net > 0 ? r.net / denom : 0);
+    setBarSeg($('barIng'), r.food / denom);
+    setBarSeg($('barDel'), r.fees / denom);
+    setBarSeg($('barFix'), r.fixed / denom);
+  }
+
+  /* ---------- render: sales ---------- */
+  function isDefaultSales() {
+    for (var k in R.DEFAULT_SALES) {
+      if (hasOwn(R.DEFAULT_SALES, k) && state.sales[k] !== R.DEFAULT_SALES[k]) return false;
+    }
+    return true;
+  }
+  function setFeeHint(id, fee, visible) {
+    var node = $(id);
+    if (visible) {
+      node.hidden = false;
+      node.textContent = 'Fees ' + R.fmtMoney(fee);
+    } else {
+      node.hidden = true;
+      node.textContent = '';
+    }
+  }
+  function renderSales() {
+    var r = R.computeToday(state.sales, state.settings);
+    var s = state.sales;
+    $('salesTotal').textContent = 'Total ' + R.fmtMoney(r.total);
+    setFeeHint('feeDd', r.feeDd, s.dd > 0 || s.ddN > 0);
+    setFeeHint('feeUe', r.feeUe, s.ue > 0 || s.ueN > 0);
+    setFeeHint('feeGh', r.feeGh, s.gh > 0 || s.ghN > 0);
+
+    var blocks = document.querySelectorAll('.sale-block[data-field]');
+    for (var i = 0; i < blocks.length; i++) {
+      var block = blocks[i];
+      var f = block.getAttribute('data-field');
+      var btn = block.querySelector('[data-reset]');
+      if (btn) btn.disabled = (s[f] || 0) === 0 && (s[f + 'N'] || 0) === 0;
+    }
+    $('salesNote').hidden = !isDefaultSales();
+  }
+
+  /* ---------- render: settings ---------- */
+  function costRateLabel(rate) {
+    for (var k in R.PRESETS) {
+      if (hasOwn(R.PRESETS, k) && Math.abs(R.PRESETS[k] - rate) < 0.001) {
+        return R.PRESET_NAME[k] + ' ' + R.trimNum(rate) + '%';
+      }
+    }
+    return 'Food cost ' + R.trimNum(rate) + '%';
+  }
+  function markPlanChips(containerId, activeKey) {
+    var chips = document.querySelectorAll('#' + containerId + ' [data-plan]');
+    for (var i = 0; i < chips.length; i++) {
+      var on = chips[i].getAttribute('data-plan') === activeKey;
+      chips[i].classList.toggle('is-on', on);
+      chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+  function renderSettings() {
+    var st = state.settings;
+    var r = R.computeToday(state.sales, st);
+
+    var presetChips = document.querySelectorAll('#presetChips [data-preset]');
+    for (var i = 0; i < presetChips.length; i++) {
+      var chip = presetChips[i];
+      var p = chip.getAttribute('data-preset');
+      var on;
+      if (p === 'amount') on = st.costMode === 'amount';
+      else on = st.costMode === 'rate' && Math.abs(st.costRate - R.PRESETS[p]) < 0.001;
+      chip.classList.toggle('is-on', on);
+      chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    $('rateRow').hidden = st.costMode !== 'rate';
+    $('amountRow').hidden = st.costMode !== 'amount';
+    if (st.costMode === 'rate') {
+      $('costHint').textContent = 'Today\'s food & packaging cost: ' + R.fmtMoney(r.food);
+    } else if (r.total > 0) {
+      $('costHint').textContent = 'That is ' + (st.todayCost / r.total * 100).toFixed(1) + '% of today\'s sales.';
+    } else {
+      $('costHint').textContent = 'Enter the food & packaging dollars you spent today.';
+    }
+
+    markPlanChips('ddPlanChips', st.ddPlan);
+    markPlanChips('uePlanChips', st.uePlan);
+    markPlanChips('ghPlanChips', st.ghPlan);
+    $('swGhDelivery').setAttribute('aria-checked', st.ghDelivery ? 'true' : 'false');
+
+    $('swFixed').setAttribute('aria-checked', st.fixedOn ? 'true' : 'false');
+    $('fixedFields').hidden = !st.fixedOn;
+    $('fixedOffHint').hidden = st.fixedOn;
+    if (st.fixedOn) {
+      $('fixedHint').textContent = 'Daily fixed overhead ' + R.fmtMoney(r.fixed) + ' is subtracted from today\'s profit.';
+    }
+
+    var dd = R.planInfo('dd', st.ddPlan);
+    var ue = R.planInfo('ue', st.uePlan);
+    var gh = R.planInfo('gh', st.ghPlan);
+    var costTxt = st.costMode === 'rate' ? costRateLabel(st.costRate) : 'Custom food cost';
+    var fixedTxt = st.fixedOn ? 'Overhead ' + R.fmtMoney(r.fixed) + '/day' : 'Overhead excluded';
+    $('setSummary').textContent = costTxt + ' · DoorDash ' + dd.name + ' · Uber Eats ' + ue.name.split(' (')[0] +
+      ' · Grubhub ' + gh.name + (st.ghDelivery ? ' + delivery' : '') + ' · ' + fixedTxt;
+  }
+
+  /* ---------- render: save + records ---------- */
+  function clearSaveStatus() {
+    var el = $('saveStatus');
+    if (el.textContent) { el.textContent = ''; el.className = 'save-status'; }
+  }
+  function showSaveStatus(text, ok) {
+    var el = $('saveStatus');
+    el.textContent = text;
+    el.className = 'save-status ' + (ok ? 'is-ok' : 'is-err');
+  }
+  function renderSave() {
+    var date = R.todayKey();
+    var r = R.computeToday(state.sales, state.settings);
+    var exists = !!state.records[date];
+    $('saveNote').textContent = exists
+      ? 'Today\'s close already exists. Saving again replaces it with the current numbers.'
+      : 'Save today\'s take-home of ' + R.fmtMoney(r.net) + ' as your close for ' + R.dateLabelFromKey(date) + '.';
+    $('saveBtnLabel').textContent = exists ? 'Update today\'s close' : 'Save today\'s close';
+    $('saveIcon').hidden = true;
+
+    var now = new Date();
+    var prefix = now.getFullYear() + '-' + R.pad2(now.getMonth() + 1) + '-';
+    var monthCount = 0;
+    var monthNet = 0;
+    for (var k in state.records) {
+      if (hasOwn(state.records, k) && k.indexOf(prefix) === 0) {
+        monthCount++;
+        monthNet += state.records[k].net;
+      }
+    }
+    $('monthLabel').textContent = R.monthFull(now.getMonth()) + ' cumulative net profit';
+    $('monthNet').textContent = R.fmtMoney(monthNet);
+    $('monthSub').textContent = monthCount > 0
+      ? monthCount + (monthCount === 1 ? ' day' : ' days') + ' closed · avg ' + R.fmtMoney(Math.round(monthNet / monthCount)) + '/day'
+      : 'No saved closes for this month yet.';
+    $('recEmpty').hidden = Object.keys(state.records).length > 0;
+  }
+
+  function esc(s) { return R.escHtml(s); }
+
+  function renderRecords() {
+    var today = R.todayKey();
+    var keys = Object.keys(state.records).sort().reverse();
+    var shown = keys.slice(0, state.recLimit);
+    var html = '';
+    for (var i = 0; i < shown.length; i++) {
+      var rec = state.records[shown[i]];
+      var label = R.dateLabelFromKey(rec.date);
+      if (state.pendingDelete === rec.date) {
+        html += '<li class="rec rec-confirm">' +
+          '<p class="rec-confirm-text">Delete the ' + esc(label) + ' close?</p>' +
+          '<button type="button" class="mini-btn danger" data-act="del-yes" data-date="' + esc(rec.date) + '">Delete</button>' +
+          '<button type="button" class="mini-btn" data-act="del-no">Cancel</button>' +
+          '</li>';
+      } else {
+        html += '<li class="rec">' +
+          '<div class="rec-main">' +
+            '<p class="rec-date">' + esc(label) + (rec.date === today ? '<span class="tag-today">Today</span>' : '') + '</p>' +
+            '<p class="rec-sub">Sales ' + R.fmtMoney(rec.total) + ' · margin ' + (rec.total > 0 ? rec.margin.toFixed(1) + '%' : '—') + '</p>' +
+          '</div>' +
+          '<p class="rec-net' + (rec.net < 0 ? ' is-neg' : '') + '">' + R.fmtMoney(rec.net) + '</p>' +
+          '<button type="button" class="icon-btn" data-act="ask-del" data-date="' + esc(rec.date) + '" aria-label="Delete ' + esc(label) + ' close"><svg class="glyph" aria-hidden="true"><use href="#glyph-trash"></use></svg></button>' +
+          '</li>';
+      }
+    }
+    $('records').innerHTML = html;
+    var rest = keys.length - state.recLimit;
+    var more = $('recMore');
+    more.hidden = rest <= 0;
+    more.textContent = rest > 0 ? 'Show more (' + rest + ')' : '';
+  }
+
+  /* ---------- render: menu margin ---------- */
+  function renderMenu() {
+    var res = R.computeMenu(state.menu, state.settings);
+    for (var i = 0; i < MENU_KEYS.length; i++) {
+      var k = MENU_KEYS[i];
+      var r = res[k];
+      var netEl = $('net' + k);
+      netEl.classList.toggle('is-neg', r.net < 0);
+      var numEl = netEl.querySelector('.chan-num');
+      if (numEl) numEl.textContent = R.fmtMoney(r.net);
+      $('sub' + k).textContent = 'Margin ' + R.fmtPct(r.margin) + '%';
+      var tgt = $('tgt' + k);
+      if (state.menu.target > 0) {
+        tgt.hidden = false;
+        tgt.innerHTML = 'Target ' + R.fmtMoney(state.menu.target) + ' → <b>' +
+          (r.targetPrice === null ? 'Not possible' : R.fmtMoney(r.targetPrice)) + '</b>';
+      } else {
+        tgt.hidden = true;
+        tgt.textContent = '';
+      }
+    }
+    $('menuHint').textContent = 'Applied fees — ' + R.menuFeeSummary(state.settings) + '. Uses the settings from the Daily Close tab.';
+  }
+
+  function render() {
+    clearSaveStatus();
+    renderHero();
+    renderSales();
+    renderSettings();
+    renderSave();
+    renderRecords();
+    renderMenu();
+  }
+
+  /* ---------- collapsibles & tabs ---------- */
+  function applySettingsOpen() {
+    $('setToggle').setAttribute('aria-expanded', state.settingsOpen ? 'true' : 'false');
+    $('setBody').hidden = !state.settingsOpen;
+  }
+  function setTab(name, remember) {
+    var menu = name === 'menu';
+    state.tab = menu ? 'menu' : 'close';
+    var closeTab = $('tabClose');
+    var menuTab = $('tabMenu');
+    closeTab.classList.toggle('is-on', !menu);
+    closeTab.setAttribute('aria-selected', menu ? 'false' : 'true');
+    closeTab.tabIndex = menu ? -1 : 0;
+    menuTab.classList.toggle('is-on', menu);
+    menuTab.setAttribute('aria-selected', menu ? 'true' : 'false');
+    menuTab.tabIndex = menu ? 0 : -1;
+    $('panelClose').hidden = menu;
+    $('panelMenu').hidden = !menu;
+    if (remember) {
+      SS.setItem('rp:tab', state.tab);
+      track('tab_switch', { tab: state.tab });
+    }
+  }
+
+  /* ---------- input binding ---------- */
+  function caretAfterSig(str, sigCount) {
+    if (sigCount <= 0) return 0;
+    var count = 0;
+    for (var i = 0; i < str.length; i++) {
+      var ch = str.charAt(i);
+      if ((ch >= '0' && ch <= '9') || ch === '.') {
+        count++;
+        if (count === sigCount) return i + 1;
+      }
+    }
+    return str.length;
+  }
+
+  function formatMoneyInput(raw) {
+    var s = String(raw || '').replace(/[^0-9.]/g, '');
+    var dot = s.indexOf('.');
+    var head, tail;
+    if (dot >= 0) {
+      head = s.slice(0, dot).replace(/\./g, '');
+      tail = s.slice(dot + 1).replace(/\./g, '').slice(0, 2);
+    } else {
+      head = s.replace(/\./g, '');
+      tail = null;
+    }
+    head = head.replace(/^0+(?=\d)/, '').slice(0, 9);
+    if (!head && tail === null) return { text: '', cents: 0 };
+    var headFmt = head ? head.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : '0';
+    var text = tail === null ? headFmt : headFmt + '.' + tail;
+    var cents = Math.round(parseFloat((head || '0') + '.' + (tail === null ? '0' : (tail || '0'))) * 100);
+    if (!isFinite(cents)) cents = 0;
+    return { text: text, cents: Math.min(cents, R.MAX_CENTS) };
+  }
+
+  function setMoney(store, field, val) {
+    if (store === 'sales') {
+      state.sales[field] = val;
+      SS.setItem(R.draftKey(field, R.todayKey()), String(val));
+    } else if (store === 'set') {
+      state.settings[field] = val;
+      LS.setItem('rp:set:' + field, String(val));
+    } else if (store === 'menu') {
+      state.menu[field] = val;
+      LS.setItem('rp:menu:' + field, String(val));
+      trackMenuCalc();
+    }
+    render();
+  }
+
+  var menuTrackTimer = null;
+  function trackMenuCalc() {
+    if (menuTrackTimer) clearTimeout(menuTrackTimer);
+    menuTrackTimer = setTimeout(function () {
+      menuTrackTimer = null;
+      track('menu_margin_calc', {
+        has_price: state.menu.price > 0,
+        has_cost: state.menu.cost > 0,
+        has_target: state.menu.target > 0
+      });
+    }, 800);
+  }
+
+  function bindMoneyInput(input) {
+    var store = input.getAttribute('data-money');
+    var field = input.getAttribute('data-field');
+    input.addEventListener('input', function () {
+      var raw = input.value;
+      var pos = input.selectionStart == null ? raw.length : input.selectionStart;
+      var before = raw.slice(0, pos);
+      var sigBefore = (before.match(/[0-9.]/g) || []).length;
+      var res = formatMoneyInput(raw);
+      if (input.value !== res.text) input.value = res.text;
+      if (document.activeElement === input) {
+        var p = caretAfterSig(res.text, sigBefore);
+        try { input.setSelectionRange(p, p); } catch (e) {}
+      }
+      setMoney(store, field, res.cents);
+    });
+    input.addEventListener('blur', function () {
+      var v;
+      if (store === 'sales') v = state.sales[field];
+      else if (store === 'menu') v = state.menu[field];
+      else v = state.settings[field];
+      input.value = v ? R.fmtNum(v) : '';
+    });
+  }
+
+  function bindIntInput(input) {
+    var store = input.getAttribute('data-int');
+    var field = input.getAttribute('data-field');
+    var min = Number(input.getAttribute('data-min')) || 0;
+    var max = Number(input.getAttribute('data-max')) || 9999;
+
+    function commit(v) {
+      if (store === 'sales') {
+        state.sales[field] = v;
+        SS.setItem(R.draftKey(field, R.todayKey()), String(v));
+      }
+      render();
+    }
+
+    input.addEventListener('input', function () {
+      var digits = input.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 4);
+      if (digits !== input.value) input.value = digits;
+      if (!digits) return;
+      var v = parseInt(digits, 10);
+      if (v > max) { v = max; input.value = String(max); }
+      commit(v);
+    });
+
+    input.addEventListener('blur', function () {
+      var cur = state.sales[field];
+      var v;
+      if (input.value === '') {
+        v = min === 0 ? 0 : (isFinite(cur) && cur >= min ? cur : min);
+      } else {
+        v = parseInt(input.value, 10);
+        if (!isFinite(v) || v < min) v = min;
+        if (v > max) v = max;
+      }
+      input.value = v ? String(v) : '';
+      commit(v);
+    });
+  }
+
+  function bindDecimalInput(input, field, min, max) {
+    function commit(v) {
+      state.settings[field] = v;
+      LS.setItem('rp:set:' + field, String(v));
+      render();
+    }
+    input.addEventListener('input', function () {
+      var v = input.value.replace(/[^0-9.]/g, '');
+      var dot = v.indexOf('.');
+      if (dot >= 0) {
+        var head = v.slice(0, dot);
+        var tail = v.slice(dot + 1).replace(/\./g, '').slice(0, 2);
+        v = head + '.' + tail;
+      }
+      var num = (v === '' || v === '.') ? 0 : parseFloat(v);
+      if (!isFinite(num)) num = 0;
+      if (num > max) { num = max; v = R.trimNum(max); }
+      if (v !== input.value) input.value = v;
+      if (v !== '' && v !== '.') commit(num);
+    });
+    input.addEventListener('blur', function () {
+      var n = parseFloat(input.value);
+      if (!isFinite(n) || n < min) n = min;
+      if (n > max) n = max;
+      input.value = R.trimNum(n);
+      commit(n);
+    });
+  }
+
+  function fillInputs() {
+    var moneyInputs = document.querySelectorAll('input[data-money]');
+    for (var i = 0; i < moneyInputs.length; i++) {
+      var input = moneyInputs[i];
+      var store = input.getAttribute('data-money');
+      var f = input.getAttribute('data-field');
+      var v = store === 'sales' ? state.sales[f] : (store === 'menu' ? state.menu[f] : state.settings[f]);
+      input.value = v ? R.fmtNum(v) : '';
+    }
+    var intInputs = document.querySelectorAll('input[data-int]');
+    for (var j = 0; j < intInputs.length; j++) {
+      var ii = intInputs[j];
+      var f2 = ii.getAttribute('data-field');
+      var v2 = state.sales[f2];
+      ii.value = v2 ? String(v2) : '';
+    }
+    $('inCostRate').value = R.trimNum(state.settings.costRate);
+  }
+
+  /* ---------- PRO modal ---------- */
+  var lastFocus = null;
+  function openProModal() {
+    lastFocus = document.activeElement;
+    $('proModal').hidden = false;
+    try { $('proModalClose').focus(); } catch (e) {}
+  }
+  function closeProModal() {
+    $('proModal').hidden = true;
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+  }
+
+  /* ---------- events ---------- */
+  function bindEvents() {
+    $('salesCard').addEventListener('click', function (e) {
+      var addBtn = e.target.closest ? e.target.closest('[data-add]') : null;
+      if (addBtn) {
+        var block = addBtn.closest('.sale-block');
+        if (!block) return;
+        var f = block.getAttribute('data-field');
+        var add = parseInt(addBtn.getAttribute('data-add'), 10) || 0;
+        var next = Math.min(R.MAX_CENTS, (state.sales[f] || 0) + add);
+        state.sales[f] = next;
+        SS.setItem(R.draftKey(f, R.todayKey()), String(next));
+        var input = block.querySelector('input[data-money]');
+        if (input) input.value = R.fmtNum(next);
+        render();
+        return;
+      }
+      var resetBtn = e.target.closest ? e.target.closest('[data-reset]') : null;
+      if (resetBtn) {
+        var block2 = resetBtn.closest('.sale-block');
+        if (!block2) return;
+        var f2 = block2.getAttribute('data-field');
+        state.sales[f2] = 0;
+        SS.setItem(R.draftKey(f2, R.todayKey()), '0');
+        var input2 = block2.querySelector('input[data-money]');
+        if (input2) input2.value = '';
+        var countField = f2 + 'N';
+        if (hasOwn(state.sales, countField)) {
+          state.sales[countField] = 0;
+          SS.setItem(R.draftKey(countField, R.todayKey()), '0');
+          var countInput = block2.querySelector('input[data-int]');
+          if (countInput) countInput.value = '';
+        }
+        render();
+      }
+    });
+
+    $('setToggle').addEventListener('click', function () {
+      state.settingsOpen = !state.settingsOpen;
+      applySettingsOpen();
+    });
+
+    $('presetChips').addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('[data-preset]') : null;
+      if (!btn) return;
+      var p = btn.getAttribute('data-preset');
+      var st = state.settings;
+      if (p === 'amount') {
+        if (st.costMode !== 'amount') {
+          var r = R.computeToday(state.sales, st);
+          st.costMode = 'amount';
+          st.todayCost = r.food;
+          LS.setItem('rp:set:costMode', 'amount');
+          LS.setItem('rp:set:todayCost', String(st.todayCost));
+          $('inTodayCost').value = st.todayCost ? R.fmtNum(st.todayCost) : '';
+          try { $('inTodayCost').focus(); } catch (err) {}
+        }
+      } else {
+        st.costMode = 'rate';
+        st.costRate = R.PRESETS[p];
+        LS.setItem('rp:set:costMode', 'rate');
+        LS.setItem('rp:set:costRate', String(st.costRate));
+        $('inCostRate').value = R.trimNum(st.costRate);
+      }
+      render();
+    });
+
+    $('ddPlanChips').addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('[data-plan]') : null;
+      if (!btn) return;
+      state.settings.ddPlan = btn.getAttribute('data-plan');
+      LS.setItem('rp:set:ddPlan', state.settings.ddPlan);
+      render();
+    });
+    $('uePlanChips').addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('[data-plan]') : null;
+      if (!btn) return;
+      state.settings.uePlan = btn.getAttribute('data-plan');
+      LS.setItem('rp:set:uePlan', state.settings.uePlan);
+      render();
+    });
+    $('ghPlanChips').addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('[data-plan]') : null;
+      if (!btn) return;
+      state.settings.ghPlan = btn.getAttribute('data-plan');
+      LS.setItem('rp:set:ghPlan', state.settings.ghPlan);
+      render();
+    });
+
+    $('swGhDelivery').addEventListener('click', function () {
+      state.settings.ghDelivery = !state.settings.ghDelivery;
+      LS.setItem('rp:set:ghDelivery', state.settings.ghDelivery ? '1' : '0');
+      render();
+    });
+    $('swFixed').addEventListener('click', function () {
+      state.settings.fixedOn = !state.settings.fixedOn;
+      LS.setItem('rp:set:fixedOn', state.settings.fixedOn ? '1' : '0');
+      render();
+    });
+
+    $('tabClose').addEventListener('click', function () { setTab('close', true); });
+    $('tabMenu').addEventListener('click', function () { setTab('menu', true); });
+    $('tabClose').addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { setTab('menu', true); $('tabMenu').focus(); }
+    });
+    $('tabMenu').addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { setTab('close', true); $('tabClose').focus(); }
+    });
+
+    $('goSettings').addEventListener('click', function () {
+      setTab('close', true);
+      state.settingsOpen = true;
+      applySettingsOpen();
+      var t = $('setToggle');
+      try { t.scrollIntoView({ block: 'center' }); } catch (e) {}
+      try { t.focus(); } catch (e2) {}
+    });
+
+    $('saveBtn').addEventListener('click', function () {
+      var date = R.todayKey();
+      var r = R.computeToday(state.sales, state.settings);
+      var existed = !!state.records[date];
+      var rec = {
+        date: date,
+        savedAt: Date.now(),
+        v: 1,
+        inputs: {
+          dine: state.sales.dine, dineN: state.sales.dineN,
+          dd: state.sales.dd, ddN: state.sales.ddN,
+          ue: state.sales.ue, ueN: state.sales.ueN,
+          gh: state.sales.gh, ghN: state.sales.ghN
+        },
+        total: r.total, food: r.food, fees: r.fees, fixed: r.fixed, net: r.net,
+        margin: r.total > 0 ? Math.round(r.margin * 10) / 10 : 0
+      };
+      var ok = LS.setItem('rp:close:' + date, JSON.stringify(rec));
+      if (!ok) {
+        clearSaveStatus();
+        showSaveStatus('Could not save. Please check your browser storage space.', false);
+        return;
+      }
+      state.records[date] = R.normalizeRecord(rec, date);
+      state.pendingDelete = null;
+      render();
+      showSaveStatus(existed
+        ? R.dateLabelFromKey(date) + ' close was updated with the new numbers.'
+        : R.dateLabelFromKey(date) + ' close saved.', true);
+      track('save_daily_close', { updated: existed });
+      $('saveIcon').hidden = false;
+      $('saveBtnLabel').textContent = 'Saved';
+      if (flashTimer) clearTimeout(flashTimer);
+      flashTimer = setTimeout(function () {
+        flashTimer = null;
+        renderSave();
+      }, 1600);
+    });
+
+    $('records').addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('button[data-act]') : null;
+      if (!btn) return;
+      var act = btn.getAttribute('data-act');
+      if (act === 'ask-del') {
+        state.pendingDelete = btn.getAttribute('data-date');
+        renderRecords();
+      } else if (act === 'del-no') {
+        state.pendingDelete = null;
+        renderRecords();
+      } else if (act === 'del-yes') {
+        var d = btn.getAttribute('data-date');
+        if (!state.records[d]) { state.pendingDelete = null; renderRecords(); return; }
+        var ok = LS.removeItem('rp:close:' + d);
+        if (!ok) {
+          renderRecords();
+          showSaveStatus('Could not delete. Please try again in a moment.', false);
+          return;
+        }
+        delete state.records[d];
+        state.pendingDelete = null;
+        render();
+        showSaveStatus(R.dateLabelFromKey(d) + ' close deleted.', true);
+      }
+    });
+
+    $('recMore').addEventListener('click', function () {
+      state.recLimit += 10;
+      renderRecords();
+    });
+
+    $('proOpenBtn').addEventListener('click', openProModal);
+    $('proModalClose').addEventListener('click', closeProModal);
+    $('proModalX').addEventListener('click', closeProModal);
+    $('proModal').addEventListener('click', function (e) {
+      if (e.target && e.target.getAttribute && e.target.getAttribute('data-close-modal') !== null) closeProModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !$('proModal').hidden) closeProModal();
+    });
+  }
+
+  /* ---------- init ---------- */
+  function init() {
+    loadAll();
+    var rememberedTab = SS.getItem('rp:tab');
+    state.tab = rememberedTab === 'menu' ? 'menu' : 'close';
+
+    $('todayLabel').textContent = R.todayLabel();
+    fillInputs();
+
+    var moneyInputs = document.querySelectorAll('input[data-money]');
+    for (var i = 0; i < moneyInputs.length; i++) bindMoneyInput(moneyInputs[i]);
+    var intInputs = document.querySelectorAll('input[data-int]');
+    for (var j = 0; j < intInputs.length; j++) bindIntInput(intInputs[j]);
+    bindDecimalInput($('inCostRate'), 'costRate', 0, 100);
+
+    bindEvents();
+    applySettingsOpen();
+    setTab(state.tab, false);
+    render();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
