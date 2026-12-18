@@ -543,37 +543,6 @@
   .btn-pro:active { transform: scale(.97); }
   .pro-fine { margin-top: 8px; font-size: 12px; color: rgb(255 255 255 / .62); text-align: center; }
 
-  /* ---------- Modal ---------- */
-  .modal { position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-end; justify-content: center; padding: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
-  .modal-backdrop { position: absolute; inset: 0; background: rgb(8 10 14 / .62); }
-  .modal-card {
-    position: relative;
-    width: 100%;
-    max-width: 460px;
-    max-height: 88vh;
-    overflow-y: auto;
-    background: var(--card);
-    color: var(--text);
-    border-radius: 20px;
-    padding: 22px 20px 18px;
-    box-shadow: 0 20px 60px rgb(0 0 0 / .32);
-  }
-  .modal-x {
-    position: absolute; top: 10px; right: 10px; width: 44px; height: 44px;
-    border: 0; border-radius: 50%; background: var(--fill); color: var(--text);
-    font-size: 22px; line-height: 1; display: grid; place-items: center;
-  }
-  .modal-card h2 { margin-top: 8px; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; padding-right: 36px; }
-  .modal-card p { margin-top: 8px; font-size: 14px; color: var(--quiet); line-height: 1.5; }
-  .modal-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
-  .modal-list li { position: relative; padding-left: 22px; font-size: 13.5px; line-height: 1.45; color: var(--text); }
-  .modal-list li::before {
-    content: ''; position: absolute; left: 2px; top: 4px; width: 11px; height: 6px;
-    border-left: 2px solid var(--green); border-bottom: 2px solid var(--green); transform: rotate(-45deg);
-  }
-  .modal-note { font-size: 12.5px !important; }
-  .modal-card .btn-key { margin-top: 16px; }
-
   /* ---------- Web footer ---------- */
   .web-foot {
     margin-top: 22px;
@@ -590,10 +559,6 @@
   @media (max-width: 719px) {
     .brand-sub { display: none; }
   }
-  @media (min-width: 600px) {
-    .modal { align-items: center; }
-  }
-
   /* ---------- Wide screens ---------- */
   @media (min-width: 960px) {
     .app { padding-left: 24px; padding-right: 24px; }
@@ -996,28 +961,10 @@
       <li>JSON backup &amp; restore · works offline in one HTML file</li>
     </ul>
     <button type="button" class="btn-pro" id="proOpenBtn">Get RestoProfit PRO — $9.99</button>
-    <p class="pro-fine">One-time payment · No subscription · Checkout opens soon</p>
+    <p class="pro-fine">One-time payment · No subscription · Secure checkout on Gumroad (opens in a new tab)</p>
   </section>
 
   <p class="web-foot">Free open beta · Your sales and close data never leave this device — saved in your browser only</p>
-</div>
-
-<div class="modal" id="proModal" hidden>
-  <div class="modal-backdrop" data-close-modal></div>
-  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
-    <button type="button" class="modal-x" id="proModalX" aria-label="Close">×</button>
-    <span class="pro-eyebrow on-light">RESTROPROFIT PRO · $9.99 ONE-TIME</span>
-    <h2 id="proModalTitle">PRO checkout is almost ready</h2>
-    <p>The $9.99 one-time payment link isn't live yet. Here's what you'll get when it opens:</p>
-    <ul class="modal-list">
-      <li>Unlimited menu save &amp; 4-channel comparison matrix</li>
-      <li>Monthly close report + Excel-ready CSV download</li>
-      <li>Credit card processing (2.9% + $0.30) &amp; sales / income tax reserves</li>
-      <li>JSON backup &amp; restore · offline single HTML file</li>
-    </ul>
-    <p class="modal-note">Nothing to pay today. The free calculator above stays free, and your data stays on this device.</p>
-    <button type="button" class="btn-key" id="proModalClose">Continue with Free</button>
-  </div>
 </div>
 
 <noscript><p style="padding:16px;text-align:center">This calculator needs JavaScript. Please turn on JavaScript in your browser settings.</p></noscript>
@@ -1853,16 +1800,11 @@ var RP = (function () {
     $('inCostRate').value = R.trimNum(state.settings.costRate);
   }
 
-  /* ---------- PRO modal ---------- */
-  var lastFocus = null;
-  function openProModal() {
-    lastFocus = document.activeElement;
-    $('proModal').hidden = false;
-    try { $('proModalClose').focus(); } catch (e) {}
-  }
-  function closeProModal() {
-    $('proModal').hidden = true;
-    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+  /* ---------- PRO checkout (Gumroad) ---------- */
+  var PRO_URL = 'https://isici.gumroad.com/l/restoprofit-pro';
+  function openProCheckout() {
+    track('pro_click', { item: 'restoprofit-pro', price: 9.99, currency: 'USD' });
+    window.open(PRO_URL, '_blank', 'noopener');
   }
 
   /* ---------- events ---------- */
@@ -2053,15 +1995,7 @@ var RP = (function () {
       renderRecords();
     });
 
-    $('proOpenBtn').addEventListener('click', openProModal);
-    $('proModalClose').addEventListener('click', closeProModal);
-    $('proModalX').addEventListener('click', closeProModal);
-    $('proModal').addEventListener('click', function (e) {
-      if (e.target && e.target.getAttribute && e.target.getAttribute('data-close-modal') !== null) closeProModal();
-    });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !$('proModal').hidden) closeProModal();
-    });
+    $('proOpenBtn').addEventListener('click', openProCheckout);
   }
 
   /* ---------- init ---------- */
